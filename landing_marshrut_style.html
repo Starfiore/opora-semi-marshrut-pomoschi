@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Маршрут помощи — навигатор для родителей</title>
+<style>
+  :root{
+    --cream:#f6f1e7;
+    --cream2:#efe7d8;
+    --sage:#8a9a7b;
+    --sage-dark:#5f6f52;
+    --sage-deep:#3e4a34;
+    --ink:#33402c;
+    --pink:#e9c8c4;
+    --pink-soft:#f3ddd9;
+    --gold:#c9a96a;
+    --white:#fdfbf7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:Georgia,'Times New Roman',serif;
+    background:var(--cream);
+    color:var(--ink);
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Playfair Display',Georgia,serif;color:var(--sage-deep);line-height:1.2;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px;}
+
+  /* ---------- декоративные формы ---------- */
+  .blob{position:absolute;border-radius:50%;pointer-events:none;z-index:0;}
+  .leaf{position:absolute;opacity:.5;pointer-events:none;z-index:0;}
+
+  /* ---------- шапка ---------- */
+  header{
+    position:relative;
+    padding:90px 0 70px;
+    background:
+      radial-gradient(ellipse at 85% 10%, rgba(233,200,196,.35) 0%, transparent 45%),
+      radial-gradient(ellipse at 5% 90%, rgba(138,154,123,.22) 0%, transparent 40%),
+      var(--cream);
+    overflow:hidden;
+  }
+  .kicker{
+    display:inline-block;
+    font-size:13px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--sage-dark);
+    border:1px solid var(--sage);
+    border-radius:40px;
+    padding:8px 22px;
+    margin-bottom:28px;
+    background:rgba(253,251,247,.7);
+  }
+  header h1{
+    font-size:clamp(34px,6vw,58px);
+    font-weight:700;
+    max-width:720px;
+    margin-bottom:24px;
+  }
+  header h1 em{font-style:italic;color:var(--sage-dark);}
+  .lead{
+    font-size:19px;max-width:620px;color:#4b5544;
+  }
+  .lead b{color:var(--sage-deep);}
+  .rule{
+    width:120px;height:2px;background:var(--gold);
+    margin:34px 0;border-radius:2px;
+  }
+
+  /* ---------- остановки маршрута ---------- */
+  .stops{position:relative;padding:30px 0 20px;}
+  .stop{
+    position:relative;
+    display:flex;gap:26px;align-items:flex-start;
+    background:var(--white);
+    border-radius:36px 8px 36px 36px;
+    padding:30px 32px;
+    margin:0 0 26px 0;
+    box-shadow:0 10px 30px rgba(62,74,52,.08);
+    z-index:1;
+  }
+  .stop:nth-child(even){border-radius:8px 36px 36px 36px;}
+  .stop-num{
+    flex:0 0 auto;
+    width:58px;height:58px;border-radius:50%;
+    background:var(--sage);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:15px;letter-spacing:.05em;
+    font-family:'Playfair Display',Georgia,serif;
+    box-shadow:0 6px 16px rgba(95,111,82,.35);
+  }
+  .stop:nth-child(odd) .stop-num{background:var(--pink);color:#7a4a44;box-shadow:0 6px 16px rgba(201,169,106,.3);}
+  .stop h3{font-size:22px;margin-bottom:8px;}
+  .stop p{font-size:16.5px;color:#4b5544;}
+
+  /* ---------- дорожная нить ---------- */
+  .path-line{
+    position:absolute;left:50px;top:0;bottom:60px;width:2px;
+    background:repeating-linear-gradient(to bottom,var(--sage) 0 8px,transparent 8px 16px);
+    opacity:.4;z-index:0;
+  }
+
+  /* ---------- тарифы-билеты ---------- */
+  .tickets{padding:50px 0 20px;}
+  .tickets h2, .trust h2{
+    font-size:clamp(26px,4vw,36px);text-align:center;margin-bottom:14px;
+  }
+  .tickets .sub, .trust .sub{text-align:center;max-width:560px;margin:0 auto 44px;color:#5a6450;}
+  .ticket{
+    position:relative;
+    background:var(--white);
+    border-radius:28px;
+    padding:40px 36px 34px;
+    margin-bottom:34px;
+    box-shadow:0 14px 40px rgba(62,74,52,.10);
+  }
+  .ticket::before,.ticket::after{
+    content:'';position:absolute;width:34px;height:34px;border-radius:50%;
+    background:var(--cream);top:50%;transform:translateY(-50%);
+  }
+  .ticket::before{left:-17px;}
+  .ticket::after{right:-17px;}
+  .ticket.feature{
+    background:linear-gradient(135deg,#fdfbf7 60%,var(--pink-soft));
+    border:1.5px solid var(--pink);
+  }
+  .ticket-name{
+    font-family:'Playfair Display',Georgia,serif;
+    font-size:26px;color:var(--sage-deep);
+  }
+  .ticket-price{
+    font-size:17px;color:var(--sage-dark);
+    margin:6px 0 22px;letter-spacing:.02em;
+  }
+  .ticket ul{list-style:none;margin-bottom:28px;}
+  .ticket li{
+    padding-left:30px;position:relative;margin-bottom:10px;font-size:16.5px;
+  }
+  .ticket li::before{
+    content:'❧';position:absolute;left:0;top:0;color:var(--sage);font-size:17px;
+  }
+  .note{font-size:14px;color:#8a8f80;font-style:italic;margin-top:14px;}
+  .btn{
+    display:inline-block;
+    background:var(--sage-dark);color:#fdfbf7;
+    font-family:'Playfair Display',Georgia,serif;
+    font-size:18px;letter-spacing:.03em;
+    padding:17px 44px;border-radius:60px;
+    text-decoration:none;
+    box-shadow:0 10px 24px rgba(95,111,82,.30);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(95,111,82,.4);}
+  .btn.pink{background:#b98a84;box-shadow:0 10px 24px rgba(185,138,132,.35);}
+
+  /* ---------- доверие ---------- */
+  .trust{padding:60px 0 30px;}
+  .trust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:40px;}
+  .trust-card{
+    background:var(--white);border-radius:30px 6px 30px 30px;
+    padding:28px 26px;box-shadow:0 8px 24px rgba(62,74,52,.07);
+  }
+  .trust-card:nth-child(even){border-radius:6px 30px 30px 30px;}
+  .trust-card h3{font-size:19px;margin-bottom:10px;}
+  .trust-card p{font-size:15.5px;color:#4b5544;}
+  .trust-card .ico{font-size:26px;margin-bottom:12px;display:block;}
+
+  /* ---------- льготы ---------- */
+  .benefit{
+    margin:50px 0;
+    background:linear-gradient(135deg,var(--sage) 0%,var(--sage-dark) 100%);
+    color:#f4f1e8;border-radius:40px 12px 40px 12px;
+    padding:44px 38px;
+  }
+  .benefit p{font-size:17px;}
+  .benefit .btn{background:var(--cream);color:var(--sage-deep);margin-top:22px;}
+
+  /* ---------- подвал ---------- */
+  footer{padding:50px 0 60px;text-align:center;position:relative;}
+  footer .q{font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--sage-deep);margin-bottom:24px;}
+  .disclaimer{font-size:13px;color:#9a9e90;max-width:640px;margin:34px auto 0;}
+
+  @media(max-width:640px){
+    .stop{flex-direction:column;gap:14px;padding:26px 24px;}
+    .path-line{display:none;}
+    .benefit{padding:34px 26px;}
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============ ШАПКА ============ -->
+<header>
+  <!-- веточка справа сверху -->
+  <svg class="leaf" style="top:30px;right:4%;width:180px;" viewBox="0 0 200 120">
+    <g fill="none" stroke="#7d8f6d" stroke-width="2">
+      <path d="M10 110 Q90 70 190 15"/>
+      <path d="M60 92 Q75 60 95 45 M60 92 Q45 70 38 55"/>
+      <path d="M110 62 Q128 38 148 26 M110 62 Q98 45 92 34"/>
+      <path d="M155 35 Q170 20 186 14"/>
+    </g>
+    <g fill="#8a9a7b" opacity=".75">
+      <ellipse cx="70" cy="72" rx="14" ry="6" transform="rotate(-40 70 72)"/>
+      <ellipse cx="48" cy="76" rx="12" ry="5" transform="rotate(-15 48 76)"/>
+      <ellipse cx="122" cy="44" rx="14" ry="6" transform="rotate(-40 122 44)"/>
+      <ellipse cx="102" cy="48" rx="11" ry="5" transform="rotate(-12 102 48)"/>
+      <ellipse cx="168" cy="22" rx="12" ry="5" transform="rotate(-35 168 22)"/>
+    </g>
+  </svg>
+  <!-- мягкий пион слева внизу -->
+  <svg class="leaf" style="bottom:0;left:2%;width:150px;opacity:.45;" viewBox="0 0 150 100">
+    <circle cx="60" cy="50" r="26" fill="#e9c8c4"/>
+    <circle cx="60" cy="50" r="16" fill="#e2b4ae"/>
+    <circle cx="60" cy="50" r="7" fill="#c98d84"/>
+    <path d="M80 62 Q120 70 145 90" stroke="#8a9a7b" stroke-width="2" fill="none"/>
+    <ellipse cx="118" cy="72" rx="14" ry="6" transform="rotate(25 118 72)" fill="#8a9a7b" opacity=".7"/>
+  </svg>
+
+  <div class="wrap" style="position:relative;z-index:1;">
+    <span class="kicker">Навигатор для родителей</span>
+    <h1>Из хаоса «куда бежать? что просить?» — <em>в понятный маршрут</em></h1>
+    <p class="lead">Если у вашего ребёнка <b>ЗРР, ЗПР, алалия, ОНР, РАС или ДЦП</b> — вы уже знаете, как выглядит лабиринт: комиссии, справки, отказы, очереди. Я не врач и не юрист. Я — навигатор, который знает этот лабиринт наизусть и проводит по нему <b>по шагам</b>.</p>
+    <div class="rule"></div>
+  </div>
+</header>
+
+<!-- ============ ОСТАНОВКИ ============ -->
+<section class="stops wrap">
+  <div class="path-line"></div>
+  <div class="stop"><div class="stop-num">I</div><div><h3>Вы здесь: туман и паника</h3><p>Диагноз, тысячи вкладок, советы «своих» и три частных центра с ценой как крыло самолёта. Знакомо?</p></div></div>
+  <div class="stop"><div class="stop-num">II</div><div><h3>Разборы по шагам</h3><p>ОМС, ИПРА, ПМПК, льготы и выплаты — без юридического языка. Каждый шаг: куда идти, что взять, что говорить.</p></div></div>
+  <div class="stop"><div class="stop-num">III</div><div><h3>Живые базы центров и санаториев</h3><p>Проверенные учреждения с контактами и условиями. Обновляются — вы всегда с актуальной картой.</p></div></div>
+  <div class="stop"><div class="stop-num">IV</div><div><h3>Личный разбор вашей ситуации</h3><p>Не «статья для всех», а маршрут под вашего ребёнка, ваш город и ваш документ — с консультацией на тарифе «Маршрут+».</p></div></div>
+  <div class="stop"><div class="stop-num">V</div><div><h3>Спокойствие и план</h3><p>Вы знаете, что делать сегодня, завтра и через месяц. Это и есть то, за чем сюда приходят.</p></div></div>
+</section>
+
+<!-- ============ ТАРИФЫ ============ -->
+<section class="tickets wrap">
+  <h2>Выберите свой билет</h2>
+  <p class="sub">Два тарифа — как два класса одного поезда: и там и там вы доедете, вопрос лишь в сопровождении.</p>
+
+  <div class="ticket">
+    <div class="ticket-name">Маршрут</div>
+    <div class="ticket-price">1000 ₽ первый месяц · далее 500 ₽/мес</div>
+    <ul>
+      <li>Пошаговые разборы: ОМС, ИПРА, ПМПК, льготы</li>
+      <li>Чек-листы по возрастам и ситуациям</li>
+      <li>Живые базы санаториев и центров — всегда актуальные</li>
+      <li>Ответы на вопросы в чате канала</li>
+      <li>Новости, которые меняются каждый год — вы узнаёте первыми</li>
+    </ul>
+    <a class="btn" href="[ССЫЛКА_НА_КАНАЛ]">Начать маршрут</a>
+    <p class="note">Отменить подписку можно в любой момент, одним нажатием.</p>
+  </div>
+
+  <div class="ticket feature">
+    <div class="ticket-name">Маршрут+</div>
+    <div class="ticket-price">3000 ₽ разово</div>
+    <ul>
+      <li>Всё из тарифа «Маршрут»</li>
+      <li>Личная консультация по вашей ситуации</li>
+      <li>Персональный подбор центра или санатория под ваш город и диагноз</li>
+      <li>Готовый план действий на месяц вперёд</li>
+    </ul>
+    <a class="btn pink" href="[ССЫЛКА_НА_КАНАЛ]">Получить свой маршрут</a>
+    <p class="note">Мест ограниченное количество — я беру не больше десяти разборов в месяц, чтобы каждому уделить время.</p>
+  </div>
+</section>
+
+<!-- ============ ДОВЕРИЕ ============ -->
+<section class="trust wrap">
+  <h2>Почему это не «ещё один канал о льготах»</h2>
+  <div class="trust-grid">
+    <div class="trust-card"><span class="ico">🧭</span><h3>Навигатор, а не справочник</h3><p>Информация в интернете бесплатна. Платное здесь — экономия недель вашего времени и спокойный план вместо хаоса.</p></div>
+    <div class="trust-card"><span class="ico">🚫</span><h3>Без обещаний излечения</h3><p>Никаких «снимем диагноз за месяц». Только реальные шаги, права семьи и работающие маршруты.</p></div>
+    <div class="trust-card"><span class="ico">🤝</span><h3>Льготные места</h3><p>Если оплата сейчас затруднительна — напишите, есть места со скидкой или бесплатно. Это часть миссии, а не маркетинг.</p></div>
+    <div class="trust-card"><span class="ico">📖</span><h3>Всё бесплатно — сначала</h3><p>Бесплатные разборы выходят постоянно: подпишитесь, читайте, и только если захотите глубже — переходите в закрытый канал.</p></div>
+  </div>
+
+  <div class="benefit">
+    <p><b>Нет сейчас возможности оплатить?</b> Это не пустая фраза. Напишите — разберёмся с льготным местом. Семьи и так несут расходы на реабилитацию, подписка не должна становиться ещё одной.</p>
+    <a class="btn" href="[ССЫЛКА_НА_КАНАЛ]">Пройти маршрут вместе →</a>
+  </div>
+</section>
+
+<!-- ============ ПОДВАЛ ============ -->
+<footer>
+  <svg class="leaf" style="bottom:40px;right:6%;width:130px;opacity:.5;" viewBox="0 0 130 90">
+    <circle cx="60" cy="45" r="22" fill="#e9c8c4"/>
+    <circle cx="60" cy="45" r="13" fill="#e2b4ae"/>
+    <circle cx="60" cy="45" r="5" fill="#c98d84"/>
+    <path d="M78 55 Q105 62 125 80" stroke="#8a9a7b" stroke-width="2" fill="none"/>
+    <ellipse cx="104" cy="63" rx="12" ry="5" transform="rotate(22 104 63)" fill="#8a9a7b" opacity=".7"/>
+  </svg>
+  <div class="wrap" style="position:relative;z-index:1;">
+    <p class="q">Вопрос по вашей ситуации? Пишите — отвечаю лично. 🤍</p>
+    <a class="btn" href="[ССЫЛКА_НА_КАНАЛ]">Пройти маршрут</a>
+    <p class="disclaimer">Проект носит информационный характер и не заменяет консультацию врача или юриста. Решения по здоровью ребёнка принимайте вместе со специалистами.</p>
+  </div>
+</footer>
+
+</body>
+</html>
